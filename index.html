@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital SparX store - Secure Disposable Email</title>
+    <!-- Favicon: Mailbox Emoji (for simplicity and compliance) -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%A7%3C/text%3E%3C/svg%3E">
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Material Symbols Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Theme Color Meta Tag for Mobile Status Bar -->
+    <meta name="theme-color" id="theme-color-meta" content="#ffffff">
+
+    <style>
+        /* Custom Tailwind Configuration */
+        :root {
+            /* Light Mode */
+            --color-primary: 99, 102, 241; /* Indigo-500 */
+            --color-secondary: 139, 92, 246; /* Violet-500 */
+            --color-bg-start: 255, 255, 255; /* White */
+            --color-bg-end: 248, 250, 252; /* Slate-50 */
+            --color-surface: 255, 255, 255; /* White */
+            --color-text-base: 15, 23, 42; /* Slate-900 */
+        }
+        .dark {
+            /* Dark Mode */
+            --color-primary: 129, 140, 248; /* Indigo-400 */
+            --color-secondary: 167, 139, 250; /* Violet-400 */
+            --color-bg-start: 15, 23, 42; /* Slate-900 */
+            --color-bg-end: 30, 41, 59; /* Slate-800 */
+            --color-surface: 30, 41, 59; /* Slate-800 */
+            --color-text-base: 241, 245, 249; /* Slate-100 */
+        }
+
+        /* Set base styles using custom properties */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: rgb(var(--color-bg-end));
+            color: rgb(var(--color-text-base));
+            transition: background-color 0.5s, color 0.5s;
+        }
+
+        /* Custom Splash Screen Gradient Animation */
+        @keyframes gradient-sweep {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #splash {
+            background: linear-gradient(-45deg, rgb(var(--color-primary)), rgb(var(--color-secondary)), rgb(var(--color-primary)));
+            background-size: 400% 400%;
+            animation: gradient-sweep 15s ease infinite;
+        }
+
+        /* Pulsing Logo Animation */
+        @keyframes pulse-logo {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+        .animate-pulse-logo {
+            animation: pulse-logo 2s infinite ease-in-out;
+        }
+
+        /* Slide Up Toast Animation */
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast {
+            animation: slideUp 0.3s ease-out;
+        }
+
+        /* Email Detail Slide Animation */
+        .slide-enter {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        .slide-enter-active {
+            transform: translateX(0);
+            opacity: 1;
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.4s;
+        }
+        .slide-exit {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        .slide-exit-active {
+            transform: translateX(100%);
+            opacity: 0;
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.4s;
+        }
+
+        /* Custom Scrollbar for better UX */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(var(--color-primary), 0.5);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(var(--color-surface), 0.5);
+        }
+
+        /* Ripple Effect CSS (Pure CSS/JS approach for interactive elements) */
+        .ripple-effect {
+            position: relative;
+            overflow: hidden;
+            transform: translate3d(0, 0, 0);
+        }
+        .ripple-effect::after {
+            content: "";
+            display: block;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            background-image: radial-gradient(circle, #fff 10%, transparent 10.01%);
+            background-repeat: no-repeat;
+            background-position: 50%;
+            transform: scale(10, 10);
+            opacity: 0;
+            transition: transform 0.5s, opacity 1s;
+        }
+        .ripple-effect:active::after {
+            transform: scale(0, 0);
+            opacity: 0.2;
+            transition: 0s;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased">
+    <!-- Splash Screen (Initial Loader) -->
+    <div id="splash" class="fixed inset-0 flex flex-col items-center justify-center text-white z-50 transition-opacity duration-1000">
+        <div class="flex flex-col items-center">
+            <!-- Logo Icon: Envelope with Shield -->
+            <span class="material-symbols-rounded text-6xl mb-4 animate-pulse-logo" aria-hidden="true">
+                SparX_Tempmail
+            </span>
+            <h1 class="text-4xl font-extrabold tracking-tight mb-2">SMT TEMPMAIL</h1>
+            <p class="text-lg font-medium opacity-80 mb-10">No Login Required, Instant Inbox</p>
+
+            <!-- Progress Bar -->
+            <div class="w-64 h-2 bg-white/30 rounded-full overflow-hidden mb-2" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div id="splash-progress" class="h-full bg-white rounded-full transition-all duration-300 ease-in-out" style="width: 0%;"></div>
+            </div>
+            <p id="splash-status" class="text-sm font-medium opacity-70">Initializing app...</p>
+        </div>
+    </div>
+
+    <!-- Main Application Container -->
+    <div id="app" class="min-h-screen max-w-xl mx-auto flex flex-col hidden transition-opacity duration-500 ease-in-out">
+        
+        <!-- Header -->
+        <header class="sticky top-0 z-40 p-4 border-b dark:border-slate-700 backdrop-blur-sm bg-white/80 dark:bg-slate-900/80">
+            <div class="flex items-center justify-between">
+                <!-- Left: Hamburger Menu (Future Use) -->
+                <button class="text-2xl p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition" aria-label="Open settings menu">
+                    <span class="material-symbols-rounded">menu</span>
+                </button>
+
+                <!-- Center: Title -->
+                <h1 class="text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-violet-600 dark:from-indigo-400 dark:to-violet-400">
+                    SparX tempmail
+                </h1>
+
+                <!-- Right: Theme Toggle -->
+                <button id="theme-toggle" class="p-2 rounded-xl text-slate-500 dark:text-slate-400 relative overflow-hidden focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors duration-300" aria-label="Toggle dark and light theme">
+                    <div id="theme-icon-container" class="transition-transform duration-300">
+                        <!-- Initial Icon, JS will manage the state -->
+                        <span id="sun-icon" class="material-symbols-rounded text-2xl transition-opacity duration-300">light_mode</span>
+                        <span id="moon-icon" class="material-symbols-rounded text-2xl absolute inset-0 opacity-0 transition-opacity duration-300">dark_mode</span>
+                    </div>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main id="main-content" class="flex-grow p-4 space-y-6 overflow-y-auto">
+
+            <!-- Action Buttons Row -->
+            <div class="grid grid-cols-2 gap-3">
+                <button id="change-mail-btn" class="flex items-center justify-center p-3 font-semibold rounded-2xl shadow-lg bg-indigo-500/10 text-indigo-600 dark:bg-indigo-400/10 dark:text-indigo-400 hover:shadow-xl hover:bg-indigo-500/20 dark:hover:bg-indigo-400/20 transition duration-300 ripple-effect disabled:opacity-50 disabled:cursor-not-allowed" aria-label="Generate a new temporary email address">
+                    <span id="change-mail-icon" class="material-symbols-rounded mr-2">shuffle</span>
+                    <span id="change-mail-text">Change Mail</span>
+                </button>
+
+                <button id="delete-mail-btn" class="flex items-center justify-center p-3 font-semibold rounded-2xl shadow-lg bg-red-500/10 text-red-600 dark:bg-red-400/10 dark:text-red-400 hover:shadow-xl hover:bg-red-500/20 dark:hover:bg-red-400/20 transition duration-300 ripple-effect disabled:opacity-50 disabled:cursor-not-allowed" aria-label="Delete the current temporary email address">
+                    <span id="delete-mail-icon" class="material-symbols-rounded mr-2">delete</span>
+                    <span id="delete-mail-text">Delete Mail</span>
+                </button>
+            </div>
+
+            <!-- Email Display Card -->
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-800 shadow-xl dark:shadow-none dark:border dark:border-slate-700 space-y-4">
+                <h2 class="text-lg font-medium flex items-center text-slate-700 dark:text-slate-300">
+                    <span class="material-symbols-rounded mr-2 text-xl">alternate_email</span>
+                     +923166429047
+                </h2>
+
+                <!-- Email Address Box -->
+                <div class="flex items-stretch rounded-xl overflow-hidden shadow-md dark:shadow-lg dark:shadow-slate-900/50">
+                    <div id="email-address-display" class="flex-grow p-3 bg-slate-50 dark:bg-slate-900 font-mono text-base break-all flex items-center transition duration-300">
+                        Loading...
+                    </div>
+                    <button id="copy-btn" class="w-14 flex-shrink-0 bg-indigo-500 text-white flex items-center justify-center text-xl hover:bg-indigo-600 transition duration-300 ripple-effect" aria-label="Copy email address to clipboard">
+                        <span id="copy-icon" class="material-symbols-rounded">content_copy</span>
+                    </button>
+                </div>
+
+                <!-- Timer Section -->
+                <div class="flex justify-between items-center pt-2">
+                    <div class="flex items-center font-semibold transition-colors duration-300" id="timer-container">
+                        <span class="material-symbols-rounded mr-2 text-xl">timer</span>
+                        <span id="timer-label">Expires in:</span>
+                        <span id="timer-display" class="font-bold ml-1 text-base">--:--</span>
+                    </div>
+                    <button id="extend-timer-btn" class="px-4 py-2 text-sm font-medium rounded-full bg-violet-500 text-white hover:bg-violet-600 transition duration-300 shadow-lg shadow-violet-500/30 disabled:opacity-50 disabled:shadow-none ripple-effect" aria-label="Extend email expiration time">
+                        <span class="material-symbols-rounded text-sm mr-1">schedule</span>
+                        <span id="extend-btn-text">Extend (3)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Inbox Section -->
+            <section class="space-y-3">
+                <h2 class="text-xl font-semibold flex items-center justify-between">
+                    <div class="flex items-center">
+                        <span class="material-symbols-rounded text-2xl mr-2">inbox</span>
+                        <span id="inbox-title">Inbox</span>
+                        <span id="inbox-count" class="ml-2 px-3 py-1 text-sm font-bold rounded-full bg-indigo-500 text-white shadow-md transition duration-300">0</span>
+                    </div>
+                    <button id="refresh-btn" class="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition duration-200 p-2 rounded-xl" aria-label="Refresh inbox">
+                        <span class="flex items-center">
+                            <span id="refresh-icon" class="material-symbols-rounded text-xl mr-1">refresh</span>
+                            Refresh
+                        </span>
+                    </button>
+                </h2>
+
+                <!-- Email List -->
+                <div id="inbox-list" class="space-y-2">
+                    <!-- Dynamic email list items or empty state will be inserted here -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="flex flex-col items-center justify-center p-10 text-center text-slate-500 dark:text-slate-400 hidden">
+                    <span class="material-symbols-rounded text-6xl mb-4 text-indigo-400/50 dark:text-indigo-400/30">mail</span>
+                    <p class="text-xl font-medium">Inbox is Empty</p>
+                    <p class="text-sm mt-1">Waiting for new emails to arrive...</p>
+                    <div id="polling-indicator" class="mt-4 text-xs font-medium flex items-center space-x-2">
+                        <div class="w-3 h-3 rounded-full bg-green-500 animate-pulse"></div>
+                        <span>Checking for mail every 10 seconds.</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Email Detail View (Off-screen initially) -->
+        <div id="email-detail-view" class="fixed inset-0 bg-white dark:bg-slate-900 z-50 p-4 transform translate-x-full transition-transform duration-400 ease-in-out overflow-y-auto">
+            <header class="flex items-center justify-between pb-3 border-b dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-900 z-10">
+                <button id="detail-back-btn" class="text-xl p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition" aria-label="Go back to inbox">
+                    <span class="material-symbols-rounded">arrow_back</span>
+                </button>
+                <div class="text-lg font-semibold text-slate-800 dark:text-slate-200">Message</div>
+                <button id="detail-delete-btn" class="text-xl p-2 rounded-xl text-red-500 dark:text-red-400 hover:bg-red-500/10 dark:hover:bg-red-900/50 transition" aria-label="Delete this email">
+                    <span class="material-symbols-rounded">delete</span>
+                </button>
+            </header>
+
+            <div id="detail-content" class="mt-4 space-y-6">
+                <!-- Subject -->
+                <h1 id="detail-subject" class="text-2xl font-bold leading-snug"></h1>
+                
+                <!-- Metadata Card -->
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border dark:border-slate-700 space-y-2 text-sm">
+                    <div class="flex items-center">
+                        <div id="detail-avatar" class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-white mr-3 text-sm flex-shrink-0" style="background-color: #6366f1;"></div>
+                        <div class="flex-grow">
+                            <p id="detail-sender-name" class="font-semibold text-slate-800 dark:text-slate-100"></p>
+                            <p id="detail-sender-address" class="text-slate-500 dark:text-slate-400 text-xs"></p>
+                        </div>
+                    </div>
+                    <p id="detail-timestamp" class="flex items-center text-slate-500 dark:text-slate-400">
+                        <span class="material-symbols-rounded mr-2 text-lg">schedule</span>
+                    </p>
+                </div>
+                
+                <!-- Email Body (Rendered HTML) -->
+                <div id="detail-body" class="prose dark:prose-invert max-w-none p-4 rounded-xl bg-white dark:bg-slate-800 shadow-inner border dark:border-slate-700">
+                    <!-- Sanitized HTML content will be inserted here -->
+                    <p class="text-center text-slate-400 dark:text-slate-500">Loading message content...</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-full max-w-xs sm:max-w-md z-[60] p-4 pointer-events-none space-y-2">
+        <!-- Toasts will be appended here -->
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script type="module">
+        // --- CONSTANTS ---
+        const API_BASE = 'https://api.mail.tm';
+        const DOMAIN_ENDPOINT = `${API_BASE}/domains`;
+        const ACCOUNT_ENDPOINT = `${API_BASE}/accounts`;
+        const TOKEN_ENDPOINT = `${API_BASE}/token`;
+        const MESSAGE_ENDPOINT = `${API_BASE}/messages`;
+
+        const TOAST_CONTAINER = document.getElementById('toast-container');
+        const APP_ELEMENT = document.getElementById('app');
+        const SPLASH_ELEMENT = document.getElementById('splash');
+        const SPLASH_PROGRESS = document.getElementById('splash-progress');
+        const SPLASH_STATUS = document.getElementById('splash-status');
+        const EMAIL_DISPLAY = document.getElementById('email-address-display');
+        const INBOX_LIST = document.getElementById('inbox-list');
+        const INBOX_COUNT = document.getElementById('inbox-count');
+        const EMPTY_STATE = document.getElementById('empty-state');
+        const TIMER_DISPLAY = document.getElementById('timer-display');
+        const TIMER_CONTAINER = document.getElementById('timer-container');
+        const DETAIL_VIEW = document.getElementById('email-detail-view');
+
+        // --- STATE MANAGEMENT ---
+        const AppState = {
+            domains: [],
+            email: null,
+            password: null, // Stored in memory only
+            token: null,    // Stored in memory only
+            accountId: null,
+            messages: [],
+            timerEnd: null,
+            timerInterval: null,
+            pollInterval: null,
+            theme: localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+            isLoading: false,
+            extensionsLeft: 3,
+            maxExtensionTime: 30 * 60 * 1000, // 30 minutes in milliseconds
+            DOMAIN_CACHE_KEY: 'smt_domains_cache',
+            DOMAIN_CACHE_EXPIRY: 3600000, // 1 hour
+        };
+
+        // --- UTILITIES ---
+
+        /**
+         * Simple (unsafe) polyfill for crypto.randomUUID for environments that might not support it
+         * @returns {string}
+         */
+        const generateUUID = () => {
+            if (typeof crypto.randomUUID === 'function') {
+                return crypto.randomUUID();
+            }
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                var r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        };
+
+        /**
+         * Generates a secure random string for username/password.
+         * @param {number} length
+         * @returns {string}
+         */
+        const randomString = (length) => {
+            const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        };
+
+        /**
+         * Format ISO date string to relative time (e.g., "5 minutes ago").
+         * @param {string} dateString
+         * @returns {string}
+         */
+        const formatRelativeTime = (dateString) => {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffInSeconds = Math.floor((now - date) / 1000);
+
+            if (diffInSeconds < 60) return "Just now";
+            if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} minutes ago`;
+            if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} hours ago`;
+
+            const options = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            return date.toLocaleTimeString('en-US', options);
+        };
+        
+        /**
+         * Simple HTML sanitizer (DOMPurify-like logic).
+         * NOTE: In a production environment, a library like DOMPurify would be mandatory.
+         * This basic implementation is for demonstration purposes.
+         * @param {string} html
+         * @returns {string}
+         */
+        const sanitizeHTML = (html) => {
+            if (!html) return '';
+
+            // 1. Create a temporary document fragment
+            const doc = document.implementation.createHTMLDocument();
+            doc.body.innerHTML = html;
+
+            // 2. Define safe elements and attributes
+            const safeTags = ['p', 'div', 'span', 'a', 'img', 'br', 'strong', 'em', 'b', 'i', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'table', 'tbody', 'thead', 'tr', 'td', 'th', 'blockquote'];
+            const safeAttributes = ['href', 'src', 'alt', 'title', 'style', 'class'];
+
+            const traverseAndSanitize = (node) => {
+                if (node.nodeType === 1) { // Element node
+                    const tagName = node.tagName.toLowerCase();
+
+                    // Check if tag is safe
+                    if (!safeTags.includes(tagName)) {
+                        node.parentNode.removeChild(node);
+                        return;
+                    }
+
+                    // Sanitize attributes
+                    Array.from(node.attributes).forEach(attr => {
+                        const attrName = attr.name.toLowerCase();
+                        if (!safeAttributes.includes(attrName) || attrName.startsWith('on')) { // Remove event handlers and unsafe attributes
+                            node.removeAttribute(attr.name);
+                        }
+                    });
+
+                    // Specific tag rules
+                    if (tagName === 'a') {
+                        node.setAttribute('target', '_blank'); // Open links in new tab
+                    }
+                    if (tagName === 'img') {
+                        // Limit image width for responsiveness
+                        if (!node.style.maxWidth) node.style.maxWidth = '100%';
+                        if (!node.style.height) node.style.height = 'auto';
+                    }
+                }
+
+                // Recursively traverse children
+                Array.from(node.childNodes).forEach(traverseAndSanitize);
+            };
+
+            traverseAndSanitize(doc.body);
+
+            return doc.body.innerHTML;
+        };
+
+        /**
+         * Copies text to clipboard with fallback.
+         * @param {string} text
+         * @returns {Promise<void>}
+         */
+        const copyToClipboard = async (text) => {
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    // Fallback for older browsers or non-secure contexts
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.style.position = 'fixed'; // Avoid scrolling to bottom
+                    document.body.appendChild(textarea);
+                    textarea.focus();
+                    textarea.select();
+                    try {
+                        document.execCommand('copy');
+                    } catch (err) {
+                        console.error('Fallback copy failed: ', err);
+                    }
+                    document.body.removeChild(textarea);
+                }
+                showToast('Email copied!', 'success');
+                // Visual feedback on button
+                const copyIcon = document.getElementById('copy-icon');
+                copyIcon.innerText = 'check';
+                setTimeout(() => { copyIcon.innerText = 'content_copy'; }, 1000);
+            } catch (err) {
+                showToast('Copy failed. Please copy manually.', 'error');
+                console.error('Could not copy text: ', err);
+            }
+        };
+
+        // --- TOAST NOTIFICATION SYSTEM ---
+
+        /**
+         * Shows a transient notification toast.
+         * @param {string} message - The message to display.
+         * @param {'success'|'info'|'warning'|'error'} type - The type of toast.
+         */
+        const showToast = (message, type) => {
+            const colorMap = {
+                success: { bg: 'bg-green-600', text: 'text-white', icon: 'check_circle', aria: 'Success' },
+                info: { bg: 'bg-indigo-600', text: 'text-white', icon: 'info', aria: 'Info' },
+                warning: { bg: 'bg-amber-500', text: 'text-white', icon: 'warning', aria: 'Warning' },
+                error: { bg: 'bg-red-600', text: 'text-white', icon: 'error', aria: 'Error' },
+            };
+
+            const config = colorMap[type] || colorMap.info;
+
+            const toast = document.createElement('div');
+            toast.className = `toast p-4 rounded-xl shadow-2xl ${config.bg} ${config.text} flex items-center w-full max-w-sm transition-all duration-300 pointer-events-auto`;
+            toast.setAttribute('role', 'alert');
+            toast.setAttribute('aria-live', 'assertive');
+
+            toast.innerHTML = `
+                <span class="material-symbols-rounded mr-3 text-2xl" aria-hidden="true">${config.icon}</span>
+                <div class="flex-grow font-medium">
+                    ${message}
+                </div>
+            `;
+
+            TOAST_CONTAINER.appendChild(toast);
+
+            // Auto-dismiss after 3 seconds
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-20px)';
+                setTimeout(() => {
+                    TOAST_CONTAINER.removeChild(toast);
+                }, 300);
+            }, 3000);
+        };
+
+
+        // --- API LAYER ---
+
+        /**
+         * Generic API fetch wrapper with token management and retry logic.
+         * @param {string} endpoint
+         * @param {object} options
+         * @param {number} retries
+         */
+        const fetchApi = async (endpoint, options = {}, retries = 3) => {
+            const headers = {
+                'Content-Type': 'application/json',
+                ...options.headers,
+            };
+
+            if (AppState.token && !options.noAuth) {
+                headers['Authorization'] = `Bearer ${AppState.token}`;
+            }
+
+            const fetchOptions = {
+                ...options,
+                headers,
+            };
+
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10s timeout
+                    
+                    const response = await fetch(endpoint, {
+                        ...fetchOptions,
+                        signal: controller.signal,
+                    });
+
+                    clearTimeout(timeoutId);
+
+                    if (response.ok) {
+                        return response.json();
+                    }
+
+                    // Handle specific errors
+                    if (response.status === 401 && !options.noAuth && i === 0) {
+                        // Unauthorized - The token is likely expired or invalid.
+                        // We cannot auto-reauthenticate easily (as we delete the password).
+                        // Instead, we treat this as a signal that the session is dead.
+                        throw new Error('Unauthorized: Session expired or token invalid. Please generate a new email.');
+                    }
+                    if (response.status === 429) {
+                        showToast('Rate limit hit. Pausing requests.', 'warning');
+                        await new Promise(resolve => setTimeout(resolve, 5000)); // Wait for 5 seconds
+                        continue;
+                    }
+
+                    // Throw for other non-401 non-429 HTTP errors
+                    const errorBody = await response.json().catch(() => ({}));
+                    throw new Error(`API Error ${response.status}: ${errorBody.detail || response.statusText}`);
+
+                } catch (error) {
+                    if (error.name === 'AbortError') {
+                        showToast('Request timed out. Retrying...', 'warning');
+                    } else if (error.message.includes('Unauthorized')) {
+                        throw error; // Propagate session death error
+                    } else if (i === retries - 1) {
+                        throw error; // Throw after final attempt
+                    } else {
+                        // Exponential backoff
+                        const delay = Math.pow(2, i) * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                    }
+                }
+            }
+        };
+
+        /**
+         * Fetches available domains, using cache if available.
+         */
+        const getDomains = async () => {
+            try {
+                // Check cache first
+                const cachedData = localStorage.getItem(AppState.DOMAIN_CACHE_KEY);
+                if (cachedData) {
+                    const cache = JSON.parse(cachedData);
+                    if (Date.now() < cache.expiry) {
+                        AppState.domains = cache.domains;
+                        return AppState.domains;
+                    }
+                }
+
+                SPLASH_STATUS.textContent = 'Fetching available domains...';
+                const response = await fetchApi(DOMAIN_ENDPOINT, { noAuth: true });
+                const domains = response['hydra:member'].map(d => d.domain);
+
+                // Update state and cache
+                AppState.domains = domains;
+                localStorage.setItem(AppState.DOMAIN_CACHE_KEY, JSON.stringify({
+                    domains: domains,
+                    expiry: Date.now() + AppState.DOMAIN_CACHE_EXPIRY,
+                }));
+
+                return domains;
+            } catch (error) {
+                console.error('Failed to fetch domains:', error);
+                throw new Error('Cannot connect to email service. Please check network.');
+            }
+        };
+
+        /**
+         * Creates a new Mail.tm account.
+         * @param {string} address
+         * @param {string} password
+         */
+        const createAccount = async (address, password) => {
+            SPLASH_STATUS.textContent = 'Creating temporary account...';
+            const payload = { address, password };
+            const response = await fetchApi(ACCOUNT_ENDPOINT, {
+                method: 'POST',
+                body: JSON.stringify(payload),
+                noAuth: true,
+            });
+            AppState.accountId = response.id;
+            return response;
+        };
+
+        /**
+         * Authenticates and retrieves the JWT token.
+         * @param {string} address
+         * @param {string} password
+         */
+        const authenticate = async (address, password) => {
+            SPLASH_STATUS.textContent = 'Authenticating session...';
+            const payload = { address, password };
+            const response = await fetchApi(TOKEN_ENDPOINT, {
+                method: 'POST',
+                body: JSON.stringify(payload),
+                noAuth: true,
+            });
+            AppState.token = response.token;
+            return response.token;
+        };
+
+        /**
+         * Fetches message headers.
+         */
+        const fetchMessages = async () => {
+            const response = await fetchApi(MESSAGE_ENDPOINT);
+            return response['hydra:member'];
+        };
+        
+        /**
+         * Fetches full message content.
+         * @param {string} id
+         */
+        const fetchMessageDetail = async (id) => {
+            return await fetchApi(`${MESSAGE_ENDPOINT}/${id}`);
+        };
+
+        /**
+         * Deletes a message.
+         * @param {string} id
+         */
+        const deleteMessage = async (id) => {
+            await fetchApi(`${MESSAGE_ENDPOINT}/${id}`, { method: 'DELETE' });
+        };
+
+        /**
+         * Deletes the current account.
+         */
+        const deleteAccount = async () => {
+            if (!AppState.accountId) return;
+            // Note: Mail.tm requires a DELETE to /accounts/{id}
+            await fetchApi(`${ACCOUNT_ENDPOINT}/${AppState.accountId}`, { method: 'DELETE' });
+        };
+
+
+        // --- TIMER LOGIC ---
+
+        /**
+         * Starts the countdown timer.
+         * @param {number} durationSeconds - Initial duration in seconds.
+         */
+        const startTimer = (durationSeconds) => {
+            // Clear existing interval
+            if (AppState.timerInterval) clearInterval(AppState.timerInterval);
+
+            // Set expiration time
+            AppState.timerEnd = Date.now() + durationSeconds * 1000;
+
+            const updateTimer = () => {
+                const now = Date.now();
+                const remaining = AppState.timerEnd - now;
+
+                if (remaining <= 0) {
+                    clearInterval(AppState.timerInterval);
+                    AppState.timerEnd = null;
+                    TIMER_DISPLAY.textContent = '00:00';
+                    TIMER_CONTAINER.classList.remove('text-red-500', 'animate-pulse', 'text-amber-500', 'text-green-500');
+                    TIMER_CONTAINER.classList.add('text-slate-500');
+                    showToast('Email session expired. Generating a new one.', 'error');
+                    // Automatically generate a new email upon expiry
+                    startEmailSession(true);
+                    return;
+                }
+
+                const totalSeconds = Math.max(0, Math.floor(remaining / 1000));
+                const minutes = Math.floor(totalSeconds / 60);
+                const seconds = totalSeconds % 60;
+
+                TIMER_DISPLAY.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                // Color and Pulse Logic
+                TIMER_CONTAINER.classList.remove('text-red-500', 'animate-pulse', 'text-amber-500', 'text-green-500', 'text-slate-500');
+                if (totalSeconds < 120) {
+                    TIMER_CONTAINER.classList.add('text-red-500', 'animate-pulse');
+                    if (totalSeconds === 60) showToast('Timer expiring in 1 minute!', 'warning');
+                } else if (totalSeconds < 300) {
+                    TIMER_CONTAINER.classList.add('text-amber-500');
+                } else {
+                    TIMER_CONTAINER.classList.add('text-green-500');
+                }
+            };
+
+            updateTimer(); // Initial call
+            AppState.timerInterval = setInterval(updateTimer, 1000);
+            updateExtendButton();
+        };
+
+        /**
+         * Extends the current email session.
+         */
+        const extendTimer = () => {
+            if (AppState.extensionsLeft <= 0 || !AppState.timerEnd) {
+                showToast('Maximum extension limit reached (30 minutes total).', 'warning');
+                return;
+            }
+            
+            const now = Date.now();
+            const currentRemaining = AppState.timerEnd - now;
+            
+            // Check if extending past the maximum
+            if (currentRemaining + (10 * 60 * 1000) > AppState.maxExtensionTime) {
+                // If this is the case, just extend it to the max time
+                AppState.timerEnd = now + AppState.maxExtensionTime;
+            } else {
+                AppState.timerEnd += 10 * 60 * 1000; // Add 10 minutes
+            }
+
+            AppState.extensionsLeft--;
+            updateExtendButton();
+            showToast('Timer extended by 10 minutes!', 'success');
+        };
+        
+        /**
+         * Updates the state and text of the Extend button.
+         */
+        const updateExtendButton = () => {
+            const btn = document.getElementById('extend-timer-btn');
+            const btnText = document.getElementById('extend-btn-text');
+            
+            btnText.textContent = `Extend (${AppState.extensionsLeft})`;
+            
+            if (AppState.extensionsLeft <= 0) {
+                btn.disabled = true;
+                btnText.textContent = 'Max Extended';
+            } else {
+                btn.disabled = false;
+            }
+        };
+
+
+        // --- INBOX POLLING & RENDERING ---
+
+        /**
+         * The main loop to fetch and update the inbox.
+         */
+        const pollInbox = async () => {
+            if (AppState.isLoading || !AppState.token || document.visibilityState === 'hidden') {
+                // Pause polling if loading or app is in background
+                return;
+            }
+            
+            try {
+                AppState.isLoading = true;
+                document.getElementById('refresh-icon').classList.add('animate-spin');
+                
+                // Fetch messages
+                const newMessages = await fetchMessages();
+                
+                // Check for new messages
+                const newMessagesArrived = newMessages.some(
+                    nm => !AppState.messages.some(m => m.id === nm.id)
+                );
+
+                if (newMessagesArrived) {
+                    showToast('New email(s) arrived!', 'info');
+                }
+
+                // Update state and render
+                AppState.messages = newMessages.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                renderInbox(AppState.messages);
+
+            } catch (error) {
+                console.error('Polling failed:', error);
+                if (error.message.includes('Unauthorized')) {
+                     // The startEmailSession function will handle the UI feedback and retry.
+                } else {
+                    showToast('Failed to check inbox. Retrying soon.', 'error');
+                }
+            } finally {
+                AppState.isLoading = false;
+                document.getElementById('refresh-icon').classList.remove('animate-spin');
+            }
+        };
+
+        /**
+         * Renders the list of messages in the inbox.
+         * @param {Array} messages
+         */
+        const renderInbox = (messages) => {
+            INBOX_COUNT.textContent = messages.length;
+            
+            if (messages.length === 0) {
+                INBOX_LIST.innerHTML = '';
+                EMPTY_STATE.classList.remove('hidden');
+                return;
+            }
+            
+            EMPTY_STATE.classList.add('hidden');
+            let html = '';
+
+            messages.forEach(msg => {
+                const senderInitial = msg.from.name ? msg.from.name[0].toUpperCase() : (msg.from.address ? msg.from.address[0].toUpperCase() : '?');
+                const isUnread = !msg.read;
+                
+                html += `
+                    <div data-message-id="${msg.id}" class="message-item p-4 rounded-xl cursor-pointer transition duration-300 hover:bg-slate-50 dark:hover:bg-slate-700/50 ${isUnread ? 'bg-white dark:bg-slate-800 shadow-lg border-l-4 border-indigo-500' : 'bg-white dark:bg-slate-800 shadow-md dark:border dark:border-slate-700'}" tabindex="0" role="listitem" aria-label="Email from ${msg.from.name || msg.from.address}, subject: ${msg.subject}">
+                        <div class="flex items-center">
+                            <!-- Avatar -->
+                            <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-base mr-3 flex-shrink-0" style="background-color: hsl(${senderInitial.charCodeAt(0) * 10}, 60%, 50%);">
+                                ${senderInitial}
+                            </div>
+                            
+                            <div class="flex-grow min-w-0">
+                                <!-- Sender & Subject -->
+                                <div class="flex justify-between items-center mb-0.5">
+                                    <p class="text-sm font-semibold truncate ${isUnread ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}">
+                                        ${msg.from.name || msg.from.address.split('@')[0]}
+                                    </p>
+                                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium flex-shrink-0">
+                                        ${formatRelativeTime(msg.createdAt)}
+                                    </span>
+                                </div>
+                                
+                                <!-- Subject -->
+                                <p class="text-base font-bold truncate ${isUnread ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-800 dark:text-slate-200'}">
+                                    ${msg.subject || '(No Subject)'}
+                                </p>
+                                
+                                <!-- Intro/Preview -->
+                                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">
+                                    ${msg.intro || '...'}
+                                </p>
+                            </div>
+
+                            ${isUnread ? `
+                                <span class="ml-3 w-3 h-3 bg-red-500 rounded-full flex-shrink-0" aria-label="Unread message indicator"></span>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            INBOX_LIST.innerHTML = html;
+        };
+
+
+        // --- EMAIL SESSION MANAGEMENT ---
+
+        /**
+         * Starts a new temporary email session: gets domain, creates account, authenticates, starts timer/polling.
+         * @param {boolean} isRenewal - If true, it's a renewal after expiry, so don't show splash.
+         */
+        const startEmailSession = async (isRenewal = false) => {
+            // Disable buttons and clear previous state
+            setLoadingState(true);
+            AppState.messages = [];
+            AppState.token = null;
+            AppState.password = null;
+            AppState.accountId = null;
+            AppState.extensionsLeft = 3;
+            renderInbox([]);
+            updateExtendButton();
+            EMAIL_DISPLAY.textContent = 'Generating...';
+
+            if (AppState.timerInterval) clearInterval(AppState.timerInterval);
+            if (AppState.pollInterval) clearInterval(AppState.pollInterval);
+
+            if (!isRenewal) {
+                // Initial load: show splash screen
+                SPLASH_ELEMENT.classList.remove('hidden');
+                APP_ELEMENT.classList.add('hidden');
+                await animateSplash(2000); // 2 second animation
+            } else {
+                 showToast('Generating new email session...', 'info');
+                 SPLASH_STATUS.textContent = 'Generating new email session...';
+            }
+            
+            try {
+                // 1. Get Domains
+                const domains = await getDomains();
+                if (domains.length === 0) throw new Error('No available domains.');
+                const domain = domains[Math.floor(Math.random() * domains.length)];
+
+                // 2. Generate Credentials
+                const username = randomString(10);
+                const password = generateUUID(); // Use UUID for max security as password
+                const emailAddress = `${username}@${domain}`;
+
+                // 3. Create Account
+                await createAccount(emailAddress, password);
+                
+                // 4. Authenticate
+                await authenticate(emailAddress, password);
+
+                // 5. Update State
+                AppState.email = emailAddress;
+                AppState.password = password; // Keep password in memory for re-auth/delete
+                
+                // 6. Start Timer (Initial 10 minutes)
+                const initialDurationSeconds = 10 * 60;
+                startTimer(initialDurationSeconds);
+
+                // 7. Start Polling
+                AppState.pollInterval = setInterval(pollInbox, 10000); // Poll every 10 seconds
+                
+                // 8. Final UI Update
+                EMAIL_DISPLAY.textContent = emailAddress;
+                document.getElementById('inbox-title').textContent = `Inbox for ${username}`;
+                setLoadingState(false);
+                if (isRenewal) showToast('New email session started!', 'success');
+                
+                // Force initial check
+                pollInbox();
+
+            } catch (error) {
+                console.error('Initialization failed:', error);
+                const msg = error.message.includes('network') || error.message.includes('API Error')
+                    ? 'Service unavailable or network error.'
+                    : error.message;
+
+                showToast(`Setup Failed: ${msg}`, 'error');
+                EMAIL_DISPLAY.textContent = 'Error loading email.';
+                setLoadingState(false);
+            } finally {
+                // Hide splash screen after all operations
+                if (!isRenewal) {
+                    await new Promise(resolve => setTimeout(resolve, 300)); // Ensure fade transition time
+                    SPLASH_ELEMENT.style.opacity = '0';
+                    setTimeout(() => {
+                        SPLASH_ELEMENT.classList.add('hidden');
+                        APP_ELEMENT.classList.remove('hidden');
+                        APP_ELEMENT.style.opacity = '1';
+                    }, 500);
+                }
+            }
+        };
+
+        /**
+         * Handles the deletion of the current email session.
+         */
+        const handleDeleteMail = async () => {
+            if (!AppState.accountId || !AppState.token) return;
+
+            if (!window.confirm('Are you sure you want to delete this email address? All messages will be lost.')) {
+                return; // Use native confirm as a simple modal replacement for now.
+            }
+
+            setLoadingState(true);
+            try {
+                await deleteAccount();
+                showToast('Email address deleted successfully.', 'success');
+                // Start a new session immediately
+                await startEmailSession(true); 
+            } catch (error) {
+                console.error('Failed to delete account:', error);
+                showToast('Failed to delete account. Starting a new session instead.', 'error');
+                await startEmailSession(true); 
+            }
+        };
+        
+        // --- DETAIL VIEW LOGIC ---
+
+        /**
+         * Opens the detail view and fetches full message content.
+         * @param {string} messageId
+         */
+        const openEmailDetail = async (messageId) => {
+            const message = AppState.messages.find(m => m.id === messageId);
+            if (!message) {
+                showToast('Message not found.', 'error');
+                return;
+            }
+
+            // Slide in the detail view
+            DETAIL_VIEW.classList.remove('translate-x-full');
+            
+            // Render basic info immediately
+            document.getElementById('detail-subject').textContent = message.subject || '(No Subject)';
+            document.getElementById('detail-sender-name').textContent = message.from.name || 'Anonymous';
+            document.getElementById('detail-sender-address').textContent = `From: <${message.from.address}>`;
+            document.getElementById('detail-timestamp').lastChild.textContent = new Date(message.createdAt).toLocaleString();
+            
+            const senderInitial = message.from.name ? message.from.name[0].toUpperCase() : (message.from.address ? message.from.address[0].toUpperCase() : '?');
+            const avatar = document.getElementById('detail-avatar');
+            avatar.textContent = senderInitial;
+            avatar.style.backgroundColor = `hsl(${senderInitial.charCodeAt(0) * 10}, 60%, 50%)`;
+            
+            const bodyContainer = document.getElementById('detail-body');
+            bodyContainer.innerHTML = '<p class="text-center text-slate-400 dark:text-slate-500 animate-pulse">Loading message content...</p>';
+            
+            // Set up delete button for this specific message
+            document.getElementById('detail-delete-btn').onclick = () => handleDeleteMessage(messageId);
+            
+            // Mark as read locally and visually
+            message.read = true;
+            renderInbox(AppState.messages);
+
+            try {
+                const fullMessage = await fetchMessageDetail(messageId);
+                
+                // Prioritize HTML, fallback to text
+                const content = fullMessage.html && fullMessage.html.length > 0 ? fullMessage.html[0] : fullMessage.text;
+                
+                bodyContainer.innerHTML = sanitizeHTML(content);
+
+            } catch (error) {
+                console.error('Failed to fetch full message:', error);
+                bodyContainer.innerHTML = '<p class="text-center text-red-500">Failed to load message body.</p>';
+                showToast('Failed to load message body.', 'error');
+            }
+        };
+
+        /**
+         * Deletes the currently viewed message.
+         * @param {string} messageId
+         */
+        const handleDeleteMessage = async (messageId) => {
+            setLoadingState(true);
+            try {
+                await deleteMessage(messageId);
+                // Remove from local state
+                AppState.messages = AppState.messages.filter(m => m.id !== messageId);
+                renderInbox(AppState.messages);
+                closeEmailDetail();
+                showToast('Message deleted.', 'success');
+            } catch (error) {
+                console.error('Failed to delete message:', error);
+                showToast('Failed to delete message.', 'error');
+            } finally {
+                setLoadingState(false);
+            }
+        };
+
+        /**
+         * Closes the detail view.
+         */
+        const closeEmailDetail = () => {
+            DETAIL_VIEW.classList.add('translate-x-full');
+        };
+
+
+        // --- UI & THEME LOGIC ---
+
+        /**
+         * Sets the global loading state and disables interactive elements.
+         * @param {boolean} isLoading
+         */
+        const setLoadingState = (isLoading) => {
+            AppState.isLoading = isLoading;
+            document.getElementById('change-mail-btn').disabled = isLoading;
+            document.getElementById('delete-mail-btn').disabled = isLoading;
+            document.getElementById('refresh-btn').disabled = isLoading;
+            document.getElementById('extend-timer-btn').disabled = isLoading || AppState.extensionsLeft <= 0;
+            document.getElementById('copy-btn').disabled = isLoading;
+            document.body.style.cursor = isLoading ? 'wait' : 'default';
+        };
+
+
+        /**
+         * Initializes the theme based on localStorage or system preference.
+         */
+        const initTheme = () => {
+            if (AppState.theme === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('sun-icon').style.opacity = '0';
+                document.getElementById('moon-icon').style.opacity = '1';
+                document.getElementById('theme-color-meta').setAttribute('content', '#1e293b');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('sun-icon').style.opacity = '1';
+                document.getElementById('moon-icon').style.opacity = '0';
+                document.getElementById('theme-color-meta').setAttribute('content', '#ffffff');
+            }
+        };
+
+        /**
+         * Toggles between light and dark theme.
+         */
+        const toggleTheme = () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            AppState.theme = isDark ? 'dark' : 'light';
+            localStorage.setItem('theme', AppState.theme);
+
+            // Icon transition (simulated morph)
+            document.getElementById('sun-icon').style.opacity = isDark ? '0' : '1';
+            document.getElementById('moon-icon').style.opacity = isDark ? '1' : '0';
+            document.getElementById('theme-color-meta').setAttribute('content', isDark ? '#1e293b' : '#ffffff');
+            
+            showToast(`Switched to ${isDark ? 'Dark Mode' : 'Light Mode'}`, 'info');
+        };
+        
+        /**
+         * Animates the splash screen progress bar.
+         * @param {number} duration - Total time for animation in ms.
+         */
+        const animateSplash = (duration) => {
+            return new Promise(resolve => {
+                let progress = 0;
+                const startTime = Date.now();
+                const interval = 50; // Update every 50ms
+
+                const animate = () => {
+                    const elapsedTime = Date.now() - startTime;
+                    progress = Math.min(100, Math.floor((elapsedTime / duration) * 100));
+                    
+                    SPLASH_PROGRESS.style.width = `${progress}%`;
+                    SPLASH_STATUS.textContent = progress < 50 
+                        ? 'Fetching available domains...' 
+                        : (progress < 80 ? 'Generating credentials...' : 'Starting inbox service...');
+
+                    if (progress >= 100) {
+                        clearInterval(splashTimer);
+                        resolve();
+                    }
+                };
+
+                const splashTimer = setInterval(animate, interval);
+            });
+        };
+
+        // --- INITIALIZATION AND EVENT LISTENERS ---
+
+        /**
+         * Attaches all application event listeners.
+         */
+        const attachEventListeners = () => {
+            // Theme Toggle
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+
+            // Copy Button
+            document.getElementById('copy-btn').addEventListener('click', () => {
+                if (AppState.email) copyToClipboard(AppState.email);
+            });
+
+            // Refresh Button
+            document.getElementById('refresh-btn').addEventListener('click', () => {
+                showToast('Refreshing inbox...', 'info');
+                pollInbox();
+            });
+
+            // Change Mail Button
+            document.getElementById('change-mail-btn').addEventListener('click', () => {
+                 if (window.confirm('Are you sure you want to generate a new email? The current one will be deleted.')) {
+                    startEmailSession(true);
+                 }
+            });
+
+            // Delete Mail Button
+            document.getElementById('delete-mail-btn').addEventListener('click', handleDeleteMail);
+            
+            // Extend Timer Button
+            document.getElementById('extend-timer-btn').addEventListener('click', extendTimer);
+
+            // Back Button in Detail View
+            document.getElementById('detail-back-btn').addEventListener('click', closeEmailDetail);
+            
+            // Inbox Item Click Listener (delegated)
+            INBOX_LIST.addEventListener('click', (e) => {
+                const item = e.target.closest('.message-item');
+                if (item) {
+                    openEmailDetail(item.dataset.messageId);
+                }
+            });
+
+            // Keyboard Shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey || e.metaKey) {
+                    if (e.key === 'r') { e.preventDefault(); pollInbox(); }
+                    if (e.key === 'n') { e.preventDefault(); startEmailSession(true); }
+                }
+                if (e.key === 'Escape' && !DETAIL_VIEW.classList.contains('translate-x-full')) {
+                    e.preventDefault();
+                    closeEmailDetail();
+                }
+            });
+            
+            // Offline/Online Detection
+            window.addEventListener('online', () => {
+                showToast('Back online! Resuming services.', 'success');
+                if (!AppState.token) {
+                    startEmailSession(true);
+                } else {
+                    pollInbox(); // Force a refresh
+                }
+            });
+            window.addEventListener('offline', () => {
+                showToast('You appear to be offline. Services paused.', 'error');
+            });
+            
+            // Pull-to-Refresh (Basic implementation)
+            const mainContent = document.getElementById('main-content');
+            let touchstartY = 0;
+            const PULL_THRESHOLD = 80;
+
+            mainContent.addEventListener('touchstart', (e) => {
+                if (mainContent.scrollTop === 0) {
+                    touchstartY = e.touches[0].clientY;
+                }
+            });
+
+            mainContent.addEventListener('touchmove', (e) => {
+                if (touchstartY === 0 || mainContent.scrollTop !== 0) return;
+                
+                const currentY = e.touches[0].clientY;
+                const diff = currentY - touchstartY;
+
+                if (diff > 0) { // Pulling down
+                    e.preventDefault();
+                    // Basic visual feedback (optional, sophisticated impl requires complex DOM manipulation)
+                }
+            });
+
+            mainContent.addEventListener('touchend', (e) => {
+                if (touchstartY === 0) return;
+
+                const endY = e.changedTouches[0].clientY;
+                const diff = endY - touchstartY;
+
+                if (diff > PULL_THRESHOLD) {
+                    showToast('Refreshing...', 'info');
+                    pollInbox();
+                }
+                touchstartY = 0;
+            });
+        };
+
+        // --- START APPLICATION ---
+        
+        /**
+         * The main entry point for the application.
+         */
+        const main = async () => {
+            initTheme();
+            attachEventListeners();
+            await startEmailSession(false);
+        };
+
+        // Start the application when the DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', main);
+        
+    </script>
+</body>
+</html>
